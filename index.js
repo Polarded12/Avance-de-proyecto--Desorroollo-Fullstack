@@ -9,8 +9,9 @@ app.use(express.json());
 let productos = [
     {
         "nombre":"",
+        "Marca":"",
         "precio":"",
-        "stock":"",
+        "stock":""
     }
 ];
 
@@ -20,27 +21,72 @@ app.get('/productos',(req,res)=> {
 
 app.post('/productos',(req,res)=>{
     const producto = req.body
+
+    if (!producto || Object.keys(producto).length === 0) {
+        return res.status(400).json({ Error: "400, Debes enviar datos para crear el producto" });
+    }
+    if (producto.nombre === undefined || producto.Marca === undefined || producto.precio === undefined || producto.stock === undefined) {
+        return res.status(400).json({ Error: "400, Faltan campos obligatorios: nombre, marca, precio, stock" });
+    }
+    if (producto.Marca.length === 0 ) {
+        return res.status(400).json({ Error: "400, La marca no puede estar vacía" });
+    }
+
+    if (producto.nombre.length === 0 ) {
+        return res.status(400).json({ Error: "400, El nombre no puede estar vacío" });
+    }
+    if (producto.precio === undefined || producto.precio <= 0) {
+        return res.status(400).json({ Error: "400, precio debe ser mayor que 0" });
+    }
+    if (producto.stock === undefined || producto.stock <= 0) {
+        return res.status(400).json({ Error: "400, stock no puede ser menor que 0" });
+    }
+
     productos.push(producto);
-    res.status(201).json(producto)
+    res.status(201).json({
+        status: "201, producto creado exitosamente"
+    });
+    
+
 })
 
 app.put('/productos/:id', (req, res) => {
     const id = parseInt(req.params.id);
+    productos[id];
     const nuevoDato = req.body;
 
     if (!productos[id]) {
         return res.status(404).json({Error:"404, No existe ese ID"});
     }
 
-    
-    if (Object.keys(req.body).length === 0) {
-        return res.status(400).json({ Error: "Debes enviar datos para actualizar" });
+    if (nuevoDato.nombre === undefined || nuevoDato.Marca === undefined || nuevoDato.precio === undefined || nuevoDato.stock === undefined) {
+        return res.status(400).json({ Error: "400, Faltan campos obligatorios: nombre, marca, precio, stock" });
     }
 
-    productos[id] = nuevoDato;
+    if (nuevoDato.nombre.length === 0 ) {
+        return res.status(400).json({ Error: "400, El nombre no puede estar vacío" });
+    }
+
+    if (nuevoDato.Marca.length === 0 ) {
+        return res.status(400).json({ Error: "400, La marca no puede estar vacía" });
+    }
     
+    if (nuevoDato.precio === undefined || nuevoDato.precio <= 0) {
+        return res.status(400).json({ Error: "400, precio debe ser mayor que 0" });
+    }
+
+    if (nuevoDato.stock === undefined || nuevoDato.stock < 0) {
+        return res.status(400).json({ Error: "400, stock no puede ser menor que 0" });
+    }
+
+    if (Object.keys(req.body).length === 0) {
+        return res.status(400).json({ Error: "400, Debes enviar datos para actualizar" });
+    }
+
+        
+    productos[id] = nuevoDato;
     res.status(200).json({
-        status: "200, todo chidote"
+        status: "200, producto actualizado exitosamente"
     });
 });
 
@@ -51,9 +97,7 @@ app.delete('/productos/:id', (req, res) => {
     }
 
     productos.splice(id, 1);
-    res.status(204).json({
-        status: "TODO BIEN APA, ELIMINADO MI PATRON"
-    });
+    res.status(204).send();
 });
 
 app.listen (PORT, () => {
